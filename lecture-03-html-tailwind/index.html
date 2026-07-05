@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- lang="uk" — каже браузеру що сторінка українською -->
+<html lang="uk">
+<head>
+  <!-- head = невидима частина. Тут налаштування, а не контент -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лекція 3 · Tailwind Card</title>
+
+  <!-- Tailwind Play CDN — не треба нічого встановлювати, просто підключаємо -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <!-- body = видима частина. Все що бачить користувач — тут -->
+  <main>
+
+    <!-- article — самодостатній шматок контенту: одна картка -->
+    <article class="bg-white rounded-xl shadow-md overflow-hidden max-w-sm">
+
+      <img
+        src="https://picsum.photos/400/240"
+        alt="Приклад зображення картки"
+        class="w-full h-48 object-cover"
+      />
+
+      <div class="p-6 flex flex-col gap-3">
+
+        <h2 class="text-xl font-bold text-gray-900">
+          Це твоя перша Tailwind-картка
+        </h2>
+
+        <p class="text-gray-600">
+          header/main/article — semantic HTML.
+          flex, gap, p-6, rounded-xl — Tailwind утиліти.
+          Той самий Auto Layout, тільки у браузері.
+        </p>
+
+        <button
+          class="mt-2 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-all self-start"
+        >
+          Зрозуміло →
+        </button>
+
+      </div>
+    </article>
+
+  </main>
+
+</body>
+</html>
