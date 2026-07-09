@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- lang="uk" — каже браузеру що сторінка українською -->
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лекція 4 · Калькулятор</title>
+
+  <!-- Tailwind Play CDN — той самий підхід, що й у лекції 3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <main class="bg-white rounded-2xl shadow-md p-5 w-full max-w-xs">
+
+    <!-- Екран: показує поточне число. readonly — юзер не може друкувати сюди руками -->
+    <div class="mb-4 bg-gray-900 rounded-xl px-4 py-6 text-right">
+      <span
+        id="display"
+        class="text-white text-4xl font-semibold tracking-wide break-all"
+      >0</span>
+    </div>
+
+    <!-- grid-cols-4 — чотири однакові колонки, gap-3 — відступ між кнопками -->
+    <!-- Довгий рядок utility-класів повторюється на кожній кнопці — так само, як у лекції 3, без кастомного CSS -->
+    <div class="grid grid-cols-4 gap-3">
+
+      <button data-action="clear" class="col-span-2 rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-200 text-gray-700 hover:bg-gray-300">C</button>
+      <button data-action="backspace" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-200 text-gray-700 hover:bg-gray-300">⌫</button>
+      <button data-action="operator" data-value="÷" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-blue-100 text-blue-600 hover:bg-blue-200">÷</button>
+
+      <button data-action="digit" data-value="7" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">7</button>
+      <button data-action="digit" data-value="8" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">8</button>
+      <button data-action="digit" data-value="9" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">9</button>
+      <button data-action="operator" data-value="×" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-blue-100 text-blue-600 hover:bg-blue-200">×</button>
+
+      <button data-action="digit" data-value="4" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">4</button>
+      <button data-action="digit" data-value="5" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">5</button>
+      <button data-action="digit" data-value="6" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">6</button>
+      <button data-action="operator" data-value="−" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-blue-100 text-blue-600 hover:bg-blue-200">−</button>
+
+      <button data-action="digit" data-value="1" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">1</button>
+      <button data-action="digit" data-value="2" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">2</button>
+      <button data-action="digit" data-value="3" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">3</button>
+      <button data-action="operator" data-value="+" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-blue-100 text-blue-600 hover:bg-blue-200">+</button>
+
+      <button data-action="sign" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">±</button>
+      <button data-action="digit" data-value="0" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">0</button>
+      <button data-action="decimal" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-gray-100 text-gray-800 hover:bg-gray-200">.</button>
+      <button data-action="equals" class="rounded-xl py-4 text-lg font-semibold transition-all active:scale-95 bg-blue-500 text-white hover:bg-blue-600">=</button>
+
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById('display');
+
+    // Стан калькулятора: що вже порахували, який оператор чекає, і чи починати нове число
+    let previousValue = null;
+    let operator = null;
+    let waitingForNewValue = false;
+
+    function updateDisplay(value) {
+      display.textContent = value;
+    }
+
+    function inputDigit(digit) {
+      if (waitingForNewValue) {
+        updateDisplay(digit);
+        waitingForNewValue = false;
+        return;
+      }
+      updateDisplay(display.textContent === '0' ? digit : display.textContent + digit);
+    }
+
+    function inputDecimal() {
+      if (waitingForNewValue) {
+        updateDisplay('0.');
+        waitingForNewValue = false;
+        return;
+      }
+      // Крапка вже є — друга нічого не змінює
+      if (!display.textContent.includes('.')) {
+        updateDisplay(display.textContent + '.');
+      }
+    }
+
+    function toggleSign() {
+      if (display.textContent === '0') return;
+      updateDisplay(
+        display.textContent.startsWith('-')
+          ? display.textContent.slice(1)
+          : '-' + display.textContent
+      );
+    }
+
+    function backspace() {
+      if (waitingForNewValue) return;
+      const next = display.textContent.slice(0, -1);
+      updateDisplay(next === '' || next === '-' ? '0' : next);
+    }
+
+    function clearAll() {
+      previousValue = null;
+      operator = null;
+      waitingForNewValue = false;
+      updateDisplay('0');
+    }
+
+    function compute(a, op, b) {
+      switch (op) {
+        case '+': return a + b;
+        case '−': return a - b;
+        case '×': return a * b;
+        // Ділення на нуль — "підступний" крайній випадок: рахувати нічого не буде,
+        // просто повертаємо null і calculate() тоді нічого не змінить на екрані
+        case '÷': return b === 0 ? null : a / b;
+        default: return b;
+      }
+    }
+
+    function calculate() {
+      const current = parseFloat(display.textContent);
+
+      if (operator && previousValue !== null) {
+        const result = compute(previousValue, operator, current);
+        if (result === null) return; // ділення на нуль — просто ігноруємо
+        updateDisplay(String(result));
+        previousValue = result;
+      } else {
+        previousValue = current;
+      }
+    }
+
+    function setOperator(nextOperator) {
+      // Якщо оператор уже стояв і юзер одразу тисне новий — рахуємо проміжний результат (ланцюжок)
+      if (operator && !waitingForNewValue) {
+        calculate();
+      } else {
+        previousValue = parseFloat(display.textContent);
+      }
+      operator = nextOperator;
+      waitingForNewValue = true;
+    }
+
+    document.querySelectorAll('button[data-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const { action, value } = button.dataset;
+
+        if (action === 'digit') inputDigit(value);
+        if (action === 'decimal') inputDecimal();
+        if (action === 'sign') toggleSign();
+        if (action === 'backspace') backspace();
+        if (action === 'clear') clearAll();
+        if (action === 'operator') setOperator(value);
+        if (action === 'equals') {
+          calculate();
+          operator = null;
+          waitingForNewValue = true;
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
